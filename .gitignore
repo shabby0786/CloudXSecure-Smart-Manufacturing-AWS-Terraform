@@ -1,0 +1,57 @@
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+.terraform.lock.hcl
+
+# Do not commit real variable values, only the .example file.
+# The negation below intentionally allows the per-environment tfvars
+# files to be tracked, because they currently contain no secrets (RDS
+# credentials are auto-managed by AWS into Secrets Manager - see
+# docs/security.md - never passed as a Terraform variable). If you
+# ever add a variable that legitimately needs a secret value, put it
+# in a *.auto.tfvars.local file (untracked) or a real secrets manager,
+# never directly into environments/*/terraform.tfvars.
+terraform.tfvars
+*.auto.tfvars
+!environments/*/terraform.tfvars
+
+# Lambda build artifacts
+modules/lambda/build/
+*.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log
+
+# Terraform generated files
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# Generated Lambda artifacts
+**/build/
+**/*.zip
+
+# Local secrets
+*.auto.tfvars
+*.auto.tfvars.json
+.env
+.env.*

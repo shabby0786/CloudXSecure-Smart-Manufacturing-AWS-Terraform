@@ -1,0 +1,28 @@
+# =====================================================================
+# .checkov.yaml
+# Checkov static security/compliance scan configuration for this
+# repository. Run locally with:  checkov -d . --config-file .checkov.yaml
+# =====================================================================
+
+directory:
+  - .
+
+framework:
+  - terraform
+
+# Skip checks that don't apply to this project's deliberate design
+# choices (documented in docs/security.md).
+skip-check:
+  # RDS deletion_protection is intentionally tied to multi_az (a
+  # proxy for "this is prod") rather than unconditionally true, so
+  # dev/staging can be destroyed freely.
+  - CKV_AWS_293
+  # HTTP listener (port 80) is intentionally allowed when no ACM
+  # certificate is supplied, so the deployment is usable out of the
+  # box before a real domain/cert exists - see modules/compute/alb.tf.
+  - CKV_AWS_2
+
+soft-fail: true
+compact: true
+quiet: true
+output: cli

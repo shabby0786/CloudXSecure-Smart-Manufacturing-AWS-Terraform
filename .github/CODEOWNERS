@@ -1,0 +1,9 @@
+# =====================================================================
+# CODEOWNERS
+# Update the username/team below to your actual GitHub handle or team
+# before relying on this for review routing - "@your-github-username"
+# is a placeholder and GitHub will silently ignore an owner that
+# doesn't exist/isn't a collaborator on the repo.
+# =====================================================================
+
+* @your-github-username

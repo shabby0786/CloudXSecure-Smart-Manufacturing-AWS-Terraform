@@ -1,0 +1,61 @@
+# =====================================================================
+# .github/workflows/terraform.yml
+# CI: format check, static validation, and TFLint on every push/PR.
+# Does NOT run plan/apply (that requires real AWS credentials + a
+# bootstrapped backend per environment - wire those in as repo
+# secrets/OIDC role and a separate workflow if you want CI-driven
+# deployments).
+# =====================================================================
+name: Terraform CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  fmt-validate:
+    name: Format & Validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+
+      - name: terraform fmt (check only)
+        run: terraform fmt -check -recursive
+
+      - name: terraform init (no backend)
+        run: terraform init -backend=false -input=false
+
+      - name: terraform validate
+        run: terraform validate
+
+  tflint:
+    name: TFLint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: v0.53.0
+
+      - name: Init TFLint plugins
+        run: tflint --init
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run TFLint (root + every module)
+        run: |
+          set -e
+          tflint --config="$(pwd)/.tflint.hcl" --chdir=.
+          for dir in modules/*/; do
+            tflint --config="$(pwd)/.tflint.hcl" --chdir="${dir}"
+          done

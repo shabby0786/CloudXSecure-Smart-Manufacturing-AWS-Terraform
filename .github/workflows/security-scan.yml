@@ -1,0 +1,36 @@
+# =====================================================================
+# .github/workflows/security-scan.yml
+# Checkov static security/compliance scan, separated from the main
+# terraform.yml workflow so it can be re-run/re-triggered
+# independently and its results shown as a distinct check.
+# =====================================================================
+name: Security Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    # Weekly re-scan even without code changes - Checkov's own rule
+    # set (and the underlying AWS best practices it checks against)
+    # gets updated independently of this repo.
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  checkov:
+    name: Checkov security scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Checkov
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: .
+          config_file: .checkov.yaml
+          quiet: true
+          soft_fail: true # flip to false once the baseline is clean

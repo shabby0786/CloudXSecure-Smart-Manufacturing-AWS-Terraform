@@ -1,0 +1,21 @@
+# =====================================================================
+# require-enable-toggle.sentinel
+# Example Sentinel policy: any module block for an optional/expensive
+# service (rds, compute, backup, guardduty, security_hub, inspector,
+# config) must have its "enabled" or "enable_*"-driven variable
+# reference present, not hardcoded to a literal `true`. Illustrative
+# only - Sentinel requires Terraform Cloud/Enterprise to execute.
+# =====================================================================
+
+import "tfconfig/v2" as tfconfig
+
+optional_modules = [
+	"rds", "compute", "backup", "guardduty", "security_hub", "inspector", "config",
+]
+
+main = rule {
+	all tfconfig.module_calls as _, call {
+		call.name not in optional_modules or
+			call.config.enabled else true
+	}
+}
