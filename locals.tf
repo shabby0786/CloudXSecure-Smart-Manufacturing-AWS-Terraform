@@ -4,9 +4,6 @@
 # the whole configuration.
 # =====================================================================
 
-data "aws_caller_identity" "current" {}
-data "aws_region" "current" {}
-
 locals {
   # Naming convention: <project>-<environment>-<resource>
   name_prefix = "${var.project_name}-${var.environment}"
@@ -15,9 +12,6 @@ locals {
   # that don't allow hyphens in this position (RDS database name,
   # Glue database name).
   name_prefix_underscored = replace(local.name_prefix, "-", "_")
-
-  account_id = data.aws_caller_identity.current.account_id
-  region     = data.aws_region.current.name
 
   common_tags = merge(
     {
